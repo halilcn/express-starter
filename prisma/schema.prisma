@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 Int                  @id @default(autoincrement())
+  name               String
+  email              String               @unique
+  password           String               @db.Text
+  phone              String?
+  image              String?              @db.Text
+  language           String               @default("en-US")
+  isSuperUser        Boolean              @default(false)
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  userForgetPassword UserForgetPassword?
+  userToken          UserToken[]
+
+  @@index([email])
+}
+
+model UserToken {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  token     String   @db.Text
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([token(length: 100)])
+}
+
+model UserForgetPassword {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @unique
+  token     String   @db.Text
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([token(length: 100)])
+}
